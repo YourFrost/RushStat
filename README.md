@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# RushStat
 
-## Getting Started
+Application web mobile-first d'analyse et de prédiction de matchs Counter-Strike.
+Next.js 16 (App Router) + TypeScript + Tailwind. Graphiques en SVG maison (aucune dépendance de chart).
 
-First, run the development server:
+## État
+
+| Fonction | État |
+|---|---|
+| Matchs à venir + probabilités, résultats récents | fait |
+| Classement Elo, page équipe (courbe Elo, forme, winrate par carte) | fait |
+| Page match (veto simplifié, proba par carte, forme, face-à-face) | fait |
+| Page « Modèle » : backtest walk-forward + calibration | fait |
+| Données réelles | **non** — données de démo fictives uniquement |
+| Mode Multi (groupes, pronostics de tournoi, classement) | **non** — page « prévu » seulement |
+
+## Lancer
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev     # http://localhost:3000
+npm test        # modèle + données
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Brancher de vraies données
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Implémenter `DataProvider` (`src/lib/types.ts`) — PandaScore, FACEIT, import CSV — et l'assigner dans
+`src/lib/data/index.ts`. HLTV n'a pas d'API publique et interdit le scraping : à éviter.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Modèle (`src/lib/model`)
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Elo global par série + décalage par carte (réduit si peu de parties), veto simplifié, probabilité Bo1/Bo3/Bo5,
+fourchette selon le volume de matchs. `SCALE` (compression des écarts) a été réglé sur des données **fictives** :
+à recaler sur de vraies données via le backtest.
+Non modélisé : changements de roster, LAN/online, enjeu, stats individuelles.
