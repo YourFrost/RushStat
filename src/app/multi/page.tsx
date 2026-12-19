@@ -1,23 +1,19 @@
-import { SectionTitle } from "@/components/ui";
+import { Suspense } from "react";
+import { GroupsHome } from "@/components/multi/GroupsHome";
 
-export default function Multi() {
-  const steps = [
-    "Comptes et connexion (Supabase Auth)",
-    "Créer un groupe d'amis, invitation par lien",
-    "Pronostics par tournoi / match, verrouillés au début du match",
-    "Points : bon vainqueur, score exact, bonus si vous battez le modèle",
-    "Classement du groupe et historique",
-  ];
+async function Home({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = await searchParams;
+  return <GroupsHome initialCode={typeof sp.join === "string" ? sp.join : ""} />;
+}
+
+export default function Multi(props: PageProps<"/multi">) {
   return (
     <>
       <h1 className="text-2xl font-bold">Mode Multi</h1>
-      <p className="mt-1 text-sm text-mute">Pronostics de tournois entre proches — pas encore développé.</p>
-      <SectionTitle>Prévu</SectionTitle>
-      <ol className="card list-decimal space-y-2 py-4 pl-8 pr-4 text-sm">
-        {steps.map((s) => (
-          <li key={s}>{s}</li>
-        ))}
-      </ol>
+      <p className="mt-1 text-sm text-mute">Pronostiquez les matchs entre amis. Les pronos se verrouillent au début de chaque match.</p>
+      <Suspense fallback={<p className="mt-4 text-sm text-mute">Chargement…</p>}>
+        <Home searchParams={props.searchParams} />
+      </Suspense>
     </>
   );
 }

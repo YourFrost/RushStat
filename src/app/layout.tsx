@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import "./globals.css";
 import { BottomNav } from "@/components/BottomNav";
 import { provider } from "@/lib/data";
@@ -24,7 +25,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </div>
         )}
         <main className="flex-1 px-4 pb-24 pt-4">{children}</main>
-        <BottomNav />
+        <Suspense fallback={null}>
+          <BottomNav />
+        </Suspense>
       </body>
     </html>
   );
