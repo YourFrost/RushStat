@@ -6,13 +6,13 @@ import { FormStrip, MapBars, SectionTitle } from "@/components/ui";
 import { LineChart } from "@/components/charts";
 
 export async function generateStaticParams() {
-  const { teams } = await getContext();
-  return teams.map((t) => ({ id: t.id }));
+  const { teams, ratings } = await getContext();
+  return teams.filter((t) => (ratings.get(t.id)?.matches ?? 0) >= 5).map((t) => ({ id: t.id }));
 }
 
 export default async function TeamPage(props: PageProps<"/teams/[id]">) {
   const { id } = await props.params;
-  const { teamById, matches, ratings, history } = await getContext();
+  const { teamById, matches, ratings, history, hasMapData } = await getContext();
   const t = teamById.get(id);
   if (!t) notFound();
   const ms = teamMatches(matches, id);
@@ -24,7 +24,7 @@ export default async function TeamPage(props: PageProps<"/teams/[id]">) {
   const stats = [
     { k: "Elo", v: String(Math.round(ratings.get(id)!.elo)) },
     { k: "Victoires", v: pct(ms.length ? wins / ms.length : 0) },
-    { k: "Écart rounds / carte", v: (rd.perMap > 0 ? "+" : "") + rd.perMap.toFixed(1) },
+    ...(hasMapData ? [{ k: "Écart rounds / carte", v: (rd.perMap > 0 ? "+" : "") + rd.perMap.toFixed(1) }] : [{ k: "Matchs", v: String(ms.length) }]),
   ];
 
   return (
@@ -52,8 +52,12 @@ export default async function TeamPage(props: PageProps<"/teams/[id]">) {
         <p className="mt-2 text-xs text-mute">Du plus ancien au plus récent</p>
       </div>
 
-      <SectionTitle>Taux de victoire par carte</SectionTitle>
-      <div className="card p-4"><MapBars rows={maps} /></div>
+      {hasMapData && (
+        <>
+          <SectionTitle>Taux de victoire par carte</SectionTitle>
+          <div className="card p-4"><MapBars rows={maps} /></div>
+        </>
+      )}
 
       <SectionTitle>Derniers matchs</SectionTitle>
       <ul className="card divide-y divide-line">

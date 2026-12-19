@@ -47,11 +47,11 @@ export function shrunkOffset(r: TeamRating, map: MapName): number {
 /** Apply one finished match to the ratings (mutates). */
 export function applyMatch(ratings: Ratings, m: Match): void {
   const w = seriesWinner(m);
-  if (!w || !m.maps) return;
+  if (!w) return;
   const A = getRating(ratings, m.teamA);
   const B = getRating(ratings, m.teamB);
 
-  for (const r of m.maps) {
+  for (const r of m.maps ?? []) {
     const pa = expected(A.elo + A.offset[r.map] - (B.elo + B.offset[r.map]));
     const res = r.scoreA > r.scoreB ? 1 : 0;
     A.offset[r.map] += K_MAP_OFFSET * (res - pa);

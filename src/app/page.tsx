@@ -1,13 +1,16 @@
 import Link from "next/link";
-import { getContext } from "@/lib/data";
+import { getContext, MIN_MATCHES } from "@/lib/data";
 import { predict } from "@/lib/model/predict";
 import { fmtDateTime } from "@/lib/stats";
 import { ProbBar, SectionTitle } from "@/components/ui";
-import { seriesWinner } from "@/lib/types";
+import { seriesScore, seriesWinner } from "@/lib/types";
 
 export default async function Home() {
   const { matches, ratings, teamById } = await getContext();
-  const upcoming = matches.filter((m) => m.status === "upcoming");
+  const reliable = (id: string) => (ratings.get(id)?.matches ?? 0) >= MIN_MATCHES;
+  const allUpcoming = matches.filter((m) => m.status === "upcoming");
+  const upcoming = allUpcoming.filter((m) => reliable(m.teamA) && reliable(m.teamB)).slice(0, 25);
+  const hidden = allUpcoming.length - allUpcoming.filter((m) => reliable(m.teamA) && reliable(m.teamB)).length;
   const recent = matches.filter((m) => m.status === "finished").slice(-8).reverse();
 
   return (
@@ -33,18 +36,24 @@ export default async function Home() {
         })}
       </div>
 
+      {hidden > 0 && (
+        <p className="mt-3 text-xs text-mute">
+          {hidden} match{hidden > 1 ? "s" : ""} masqué{hidden > 1 ? "s" : ""} : équipe(s) avec moins de {MIN_MATCHES} matchs connus, prédiction non fiable.
+        </p>
+      )}
+
       <SectionTitle>Derniers résultats</SectionTitle>
       <ul className="card divide-y divide-line">
         {recent.map((m) => {
           const a = teamById.get(m.teamA)!;
           const b = teamById.get(m.teamB)!;
           const w = seriesWinner(m);
-          const sa = m.maps!.filter((r) => r.scoreA > r.scoreB).length;
+          const sc = seriesScore(m)!;
           return (
             <li key={m.id}>
               <Link href={`/matches/${m.id}`} className="flex items-center justify-between px-4 py-3 text-sm num">
                 <span className={w === "A" ? "font-semibold" : "text-mute"}>{a.tag}</span>
-                <span className="text-mute">{sa} – {m.maps!.length - sa}</span>
+                <span className="text-mute">{sc.a} – {sc.b}</span>
                 <span className={w === "B" ? "font-semibold" : "text-mute"}>{b.tag}</span>
               </Link>
             </li>

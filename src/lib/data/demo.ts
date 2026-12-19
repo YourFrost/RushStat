@@ -135,6 +135,7 @@ let cache: { teams: Team[]; matches: Match[] } | null = null;
 export const demoProvider: DataProvider = {
   label: "Données de démonstration (fictives)",
   isDemo: true,
+  hasMapData: true,
   now: () => DEMO_NOW,
   async getTeams() {
     return (cache ??= build()).teams;

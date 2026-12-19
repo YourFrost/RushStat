@@ -12,7 +12,13 @@ const PATH_OK =
 const PARAM_KEY_OK = /^(page\[(size|number)\]|sort|filter\[[a-z_.]+\]|range\[[a-z_.]+\]|search\[[a-z_]+\])$/;
 const PARAM_VAL_OK = /^[\w,.:+\- ]{1,100}$/;
 
-function ttlFor(path: string): number {
+function ttlFor(path: string, params: [string, string][]): number {
+  // A fully elapsed day window of past matches no longer changes: keep it 30 days.
+  const range = params.find(([k]) => k === "range[begin_at]")?.[1];
+  if (range && path.endsWith("/past")) {
+    const end = Date.parse(range.split(",")[1] ?? "");
+    if (!Number.isNaN(end) && Date.now() - end > 36 * 3600 * 1000) return 30 * 24 * 3600;
+  }
   if (path.endsWith("/running")) return 60;
   if (path.endsWith("/upcoming")) return 15 * 60;
   if (path.endsWith("/past")) return 60 * 60;
@@ -82,7 +88,7 @@ Deno.serve(async (req) => {
     payload,
     status: 200,
     fetched_at: new Date().toISOString(),
-    ttl_seconds: ttlFor(path),
+    ttl_seconds: ttlFor(path, params),
   });
   const remaining = up.headers.get("x-rate-limit-remaining");
   return json(payload, 200, { "x-cache": "MISS", ...(remaining ? { "x-upstream-remaining": remaining } : {}) });

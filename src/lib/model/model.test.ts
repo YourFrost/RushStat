@@ -28,13 +28,26 @@ describe("veto", () => {
   });
 });
 
+describe("score-only matches (no map data)", () => {
+  it("still updates Elo from the series result", () => {
+    const mk = (i: number, w: "A" | "B") => ({
+      id: String(i), date: `2026-01-${String(i + 1).padStart(2, "0")}T12:00:00Z`, event: "t", bestOf: 3 as const,
+      teamA: "x", teamB: "y", status: "finished" as const, score: w === "A" ? { a: 2, b: 0 } : { a: 0, b: 2 },
+    });
+    const { ratings } = buildRatings([mk(1, "A"), mk(2, "A"), mk(3, "B"), mk(4, "A")]);
+    expect(ratings.get("x")!.elo).toBeGreaterThan(1500);
+    expect(ratings.get("y")!.elo).toBeLessThan(1500);
+    expect(ratings.get("x")!.matches).toBe(4);
+  });
+});
+
 describe("demo data + model", () => {
   it("has plausible finished results", async () => {
     const ms = await demoProvider.getMatches();
     const fin = ms.filter((m) => m.status === "finished");
     expect(fin.length).toBeGreaterThan(200);
     for (const m of fin) {
-      for (const r of m.maps!) {
+      for (const r of m.maps ?? []) {
         expect(Math.max(r.scoreA, r.scoreB)).toBeGreaterThanOrEqual(13);
         expect(r.scoreA).not.toBe(r.scoreB);
       }

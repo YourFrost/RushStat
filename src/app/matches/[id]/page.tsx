@@ -7,12 +7,13 @@ import { seriesWinner } from "@/lib/types";
 
 export async function generateStaticParams() {
   const { matches } = await getContext();
-  return matches.map((m) => ({ id: m.id }));
+  // upcoming + most recent only; the rest renders on demand
+  return matches.slice(-150).map((m) => ({ id: m.id }));
 }
 
 export default async function MatchPage(props: PageProps<"/matches/[id]">) {
   const { id } = await props.params;
-  const { matches, ratings, teamById } = await getContext();
+  const { matches, ratings, teamById, hasMapData } = await getContext();
   const m = matches.find((x) => x.id === id);
   if (!m) notFound();
   const a = teamById.get(m.teamA)!;
@@ -43,6 +44,8 @@ export default async function MatchPage(props: PageProps<"/matches/[id]">) {
         </p>
       </div>
 
+      {hasMapData ? (
+        <>
       <SectionTitle>Cartes probables (veto simplifié)</SectionTitle>
       <ul className="card divide-y divide-line">
         {p.maps.map((x) => (
@@ -64,6 +67,13 @@ export default async function MatchPage(props: PageProps<"/matches/[id]">) {
           </li>
         ))}
       </ul>
+
+        </>
+      ) : (
+        <p className="mt-4 text-xs text-mute">
+          Pas de détail par carte avec cette source de données : la prédiction repose sur le niveau global des équipes.
+        </p>
+      )}
 
       <SectionTitle>Forme (5 derniers)</SectionTitle>
       <div className="card space-y-3 p-4 text-sm">

@@ -1,18 +1,19 @@
 import Link from "next/link";
-import { getContext } from "@/lib/data";
+import { getContext, MIN_MATCHES } from "@/lib/data";
 import { teamMatches } from "@/lib/stats";
 
 export default async function Teams() {
   const { teams, ratings, matches } = await getContext();
   const rows = teams
-    .map((t) => ({ t, r: ratings.get(t.id)!, ms: teamMatches(matches, t.id) }))
+    .map((t) => ({ t, r: ratings.get(t.id), ms: teamMatches(matches, t.id) }))
+    .filter((x): x is typeof x & { r: NonNullable<typeof x.r> } => !!x.r && x.r.matches >= MIN_MATCHES)
     .sort((x, y) => y.r.elo - x.r.elo);
   const max = rows[0].r.elo;
   const min = rows.at(-1)!.r.elo;
   return (
     <>
       <h1 className="text-2xl font-bold">Classement</h1>
-      <p className="text-sm text-mute">Note Elo du modèle (1500 = moyenne au départ)</p>
+      <p className="text-sm text-mute">Note Elo du modèle (1500 = moyenne au départ) — équipes avec au moins {MIN_MATCHES} matchs</p>
       <ul className="card mt-4 divide-y divide-line">
         {rows.map(({ t, r, ms }, i) => {
           const wins = ms.filter((x) => x.won).length;

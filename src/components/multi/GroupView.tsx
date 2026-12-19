@@ -150,7 +150,12 @@ export function GroupView({ groupId, info }: { groupId: string; info: Record<str
       {tab === "picks" && (
         <>
           <SectionTitle>À pronostiquer</SectionTitle>
-          {open.length === 0 && <p className="card p-4 text-sm text-mute">Aucun match ouvert.</p>}
+          {open.filter((m) => info[m.id]).length === 0 && (
+            <p className="card p-4 text-sm text-mute">
+              Aucun match à pronostiquer pour l&apos;instant.
+              {open.length > 0 && " (Les matchs de la source de données actuelle ne sont pas encore synchronisés avec le mode Multi.)"}
+            </p>
+          )}
           <div className="space-y-3">
             {open.map((m) => {
               const mi = info[m.id];

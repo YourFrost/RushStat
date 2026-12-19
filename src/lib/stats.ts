@@ -1,4 +1,4 @@
-import { MAP_POOL, MapName, Match, seriesWinner } from "./types";
+import { MAP_POOL, MapName, Match, seriesScore, seriesWinner } from "./types";
 
 export interface MatchView {
   match: Match;
@@ -15,13 +15,13 @@ export function teamMatches(matches: Match[], id: string): MatchView[] {
     .map((m) => {
       const isA = m.teamA === id;
       const w = seriesWinner(m)!;
-      const f = m.maps!.filter((r) => (r.scoreA > r.scoreB) === isA).length;
+      const sc = seriesScore(m)!;
       return {
         match: m,
         opponent: isA ? m.teamB : m.teamA,
         won: (w === "A") === isA,
-        mapsFor: f,
-        mapsAgainst: m.maps!.length - f,
+        mapsFor: isA ? sc.a : sc.b,
+        mapsAgainst: isA ? sc.b : sc.a,
       };
     });
 }
@@ -31,7 +31,7 @@ export function mapRecord(matches: Match[], id: string) {
   for (const m of matches) {
     if (m.status !== "finished" || (m.teamA !== id && m.teamB !== id)) continue;
     const isA = m.teamA === id;
-    for (const r of m.maps!) {
+    for (const r of m.maps ?? []) {
       if ((r.scoreA > r.scoreB) === isA) rec[r.map].w++;
       else rec[r.map].l++;
     }
@@ -46,7 +46,7 @@ export function roundDiff(matches: Match[], id: string) {
   for (const m of matches) {
     if (m.status !== "finished" || (m.teamA !== id && m.teamB !== id)) continue;
     const isA = m.teamA === id;
-    for (const r of m.maps!) {
+    for (const r of m.maps ?? []) {
       f += isA ? r.scoreA : r.scoreB;
       a += isA ? r.scoreB : r.scoreA;
       n++;
