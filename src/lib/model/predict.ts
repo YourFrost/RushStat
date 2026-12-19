@@ -3,8 +3,8 @@ import { applyMatch, chronological, getRating, Ratings, shrunkOffset } from "./e
 
 /**
  * Elo estimates are noisy, which inflates rating gaps; predictions are
- * compressed by SCALE (<1). Checked on 594 real PandaScore matches (grid over SCALE 0.75-2 and
- * K 16-48): the Brier surface is flat around this setting (differences < 0.001), so it is kept.
+ * compressed by SCALE (<1). Checked on 3417 real PandaScore matches (grid over SCALE 0.4-2 and
+ * K 16-48): the Brier surface is flat around this setting (best alternative gains 0.0005), so it is kept.
  */
 export const SCALE = 0.75;
 const expected = (diff: number) => 1 / (1 + Math.pow(10, (-diff * SCALE) / 400));

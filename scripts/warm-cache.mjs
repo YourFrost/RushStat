@@ -4,7 +4,7 @@
 // Usage: node --env-file=.env.local scripts/warm-cache.mjs
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-const DAYS = Number(process.env.PANDASCORE_HISTORY_DAYS ?? 45);
+const DAYS = Number(process.env.PANDASCORE_HISTORY_DAYS ?? 120);
 if (!url || !key) throw new Error("NEXT_PUBLIC_SUPABASE_URL / _PUBLISHABLE_KEY missing");
 
 const iso = (d) => d.toISOString().replace(/\.\d{3}Z$/, "Z");

@@ -10,7 +10,7 @@ import { convert, PsMatch } from "./pandascore-convert";
  * Free-tier payloads carry the series score but NOT map names / round scores, hence
  * `hasMapData: false` (the map model is disabled on real data rather than faked).
  */
-const HISTORY_DAYS = Number(process.env.PANDASCORE_HISTORY_DAYS ?? 45);
+const HISTORY_DAYS = Number(process.env.PANDASCORE_HISTORY_DAYS ?? 120);
 
 async function psGet(path: string, params: Record<string, string>): Promise<PsMatch[]> {
   "use cache";
